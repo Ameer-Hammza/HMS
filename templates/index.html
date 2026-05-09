@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+{% block content %}
+<div style="background:var(--ink);color:#fff;padding:5rem 2rem;text-align:center;position:relative;overflow:hidden">
+  <div style="position:absolute;inset:0;background:repeating-linear-gradient(45deg,transparent,transparent 40px,rgba(200,80,42,0.04) 40px,rgba(200,80,42,0.04) 80px)"></div>
+  <div style="position:relative;max-width:700px;margin:0 auto">
+    <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:3px;color:var(--accent);font-weight:700;margin-bottom:1rem">NFC-IET Multan — Hostel Management System</div>
+    <h1 style="font-size:3.2rem;font-weight:800;line-height:1.1;margin-bottom:1rem">Your Home <span style="color:var(--accent)">Away</span><br>From Home</h1>
+    <p style="color:rgba(255,255,255,0.6);font-size:1.1rem;margin-bottom:2.5rem;max-width:500px;margin-left:auto;margin-right:auto">NFC Institute of Engineering & Technology, Multan — Quaid-e-Azam Hall, Allama Iqbal Hall & Fatima Hall.</p>
+    <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap">
+      <a href="{{ url_for('student_login') }}" class="btn btn-primary" style="font-size:1rem;padding:0.75rem 2rem">Student Login</a>
+      <a href="{{ url_for('student_signup') }}" class="btn btn-secondary" style="font-size:1rem;padding:0.75rem 2rem;color:#fff;border-color:rgba(255,255,255,0.3)">Sign Up</a>
+      <a href="{{ url_for('admin_login') }}" class="btn btn-secondary" style="font-size:1rem;padding:0.75rem 2rem;color:#fff;border-color:rgba(255,255,255,0.3)">Admin Portal</a>
+    </div>
+  </div>
+</div>
+
+<!-- Stats bar -->
+<div style="background:var(--accent);padding:1.5rem 2rem">
+  <div style="max-width:1200px;margin:0 auto;display:flex;gap:3rem;justify-content:center;flex-wrap:wrap">
+    {% for label, val in [('Total Hostels', stats.total_hostels), ('Rooms Available', stats.available_rooms), ('Registered Students', stats.total_students), ('Total Rooms', stats.total_rooms)] %}
+    <div style="text-align:center;color:#fff">
+      <div style="font-family:'Syne',sans-serif;font-size:2rem;font-weight:800">{{ val }}</div>
+      <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:1px;opacity:0.85">{{ label }}</div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+
+<!-- Hostels -->
+<div class="page-wrapper">
+  <div class="page-header">
+    <h1>Available Hostels</h1>
+    <p>Browse our accommodation options</p>
+  </div>
+  <div class="hostel-grid">
+    {% for h in hostels %}
+    <div class="hostel-card">
+      <div class="hostel-card-header">
+        <div class="type-tag">{{ h.type }} Hostel</div>
+        <h3>{{ h.name }}</h3>
+      </div>
+      <div class="hostel-card-body">
+        <div class="hostel-detail">📍 <span>{{ h.address }}</span></div>
+        <div class="hostel-detail">👤 Warden: <strong>{{ h.warden_name }}</strong></div>
+        <div class="hostel-detail">🚪 Total Rooms: <strong>{{ h.total_rooms }}</strong></div>
+        {% if h.description %}
+        <p style="font-size:0.85rem;color:var(--muted);margin-top:0.75rem;line-height:1.5">{{ h.description }}</p>
+        {% endif %}
+        <div class="mt-2">
+          <a href="{{ url_for('student_login') }}" class="btn btn-outline btn-sm w-full" style="justify-content:center">View Rooms →</a>
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

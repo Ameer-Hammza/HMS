@@ -1,0 +1,131 @@
+{% extends 'base.html' %}
+{% block title %}Manage Rooms{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header"><h1>🚪 Room Management</h1><p class="text-muted">{{ rooms|length }} total rooms across all hostels</p></div>
+
+  <div class="grid-2" style="gap:1.5rem;align-items:start;margin-bottom:1.5rem">
+    <!-- Add Room -->
+    <div class="card">
+      <div class="card-header">➕ Add New Room</div>
+      <div class="card-body">
+        <form method="POST" action="{{ url_for('admin_add_room') }}">
+          <div class="form-group">
+            <label class="form-label">Hostel</label>
+            <select name="hostel_id" class="form-control" required>
+              <option value="">Select Hostel</option>
+              {% for h in hostels %}
+              <option value="{{ h.hostel_id }}">{{ h.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Room Number</label>
+              <input type="text" name="room_no" class="form-control" placeholder="e.g. 301" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Floor</label>
+              <input type="number" name="floor" class="form-control" value="1" min="1" required>
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="form-group">
+              <label class="form-label">Capacity</label>
+              <input type="number" name="capacity" class="form-control" value="2" min="1" max="6" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Monthly Fee (₨)</label>
+              <input type="number" name="monthly_fee" class="form-control" value="3000" step="100" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Room Type</label>
+            <select name="room_type" class="form-control">
+              <option>Standard</option>
+              <option>Deluxe</option>
+              <option>Single</option>
+              <option>Suite</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" style="justify-content:center">Add Room</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Summary -->
+    <div class="card">
+      <div class="card-header">📊 Occupancy Overview</div>
+      <div class="card-body">
+        {% set hostel_groups = {} %}
+        {% for r in rooms %}
+          {% if r.hostel_name not in hostel_groups %}
+            {% set _ = hostel_groups.update({r.hostel_name: {'total':0,'occupied':0,'capacity':0}}) %}
+          {% endif %}
+        {% endfor %}
+
+        {% for h in hostels %}
+        <div style="margin-bottom:1rem">
+          <div class="flex justify-between items-center mb-1">
+            <strong style="font-size:.9rem">{{ h.name }}</strong>
+            <span class="text-sm text-muted">
+              {% set h_rooms = rooms | selectattr('hostel_name','equalto',h.name) | list %}
+              {% set total_cap = h_rooms | sum(attribute='capacity') %}
+              {% set total_occ = h_rooms | sum(attribute='occupied') %}
+              {{ total_occ }}/{{ total_cap }} beds
+            </span>
+          </div>
+          {% if total_cap > 0 %}
+          <div class="occupancy-bar" style="height:8px">
+            <div class="occupancy-fill {{ 'full' if total_occ >= total_cap }}"
+                 style="width:{{ [((total_occ/total_cap)*100)|int, 100]|min }}%"></div>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Room table -->
+  <div class="card">
+    <div class="card-header">All Rooms</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Hostel</th><th>Room No.</th><th>Floor</th><th>Type</th><th>Capacity</th><th>Occupied</th><th>Fee/Month</th><th>Status</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for r in rooms %}
+          {% set is_full = r.occupied >= r.capacity %}
+          <tr>
+            <td style="font-weight:500">{{ r.hostel_name }}</td>
+            <td><strong>{{ r.room_no }}</strong></td>
+            <td class="text-muted">{{ r.floor }}</td>
+            <td class="text-sm">{{ r.room_type }}</td>
+            <td>{{ r.capacity }}</td>
+            <td>{{ r.occupied }}</td>
+            <td>₨ {{ r.monthly_fee }}</td>
+            <td>
+              <span class="badge badge-{{ 'danger' if is_full else 'success' }}">
+                {{ 'Full' if is_full else 'Available' }}
+              </span>
+            </td>
+            <td>
+              {% if r.occupied == 0 %}
+              <form method="POST" action="{{ url_for('admin_delete_room', rid=r.room_id) }}"
+                    onsubmit="return confirm('Delete Room {{ r.room_no }}?')">
+                <button class="btn btn-danger btn-sm">Delete</button>
+              </form>
+              {% else %}
+                <span class="text-muted text-sm">In use</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

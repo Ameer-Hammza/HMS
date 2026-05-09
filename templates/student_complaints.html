@@ -1,0 +1,55 @@
+{% extends 'base.html' %}
+{% block title %}Complaints{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header"><h1>📋 Complaints</h1><p class="text-muted">File and track your hostel complaints</p></div>
+
+  <div class="grid-2" style="gap:1.5rem;align-items:start">
+    <!-- File new complaint -->
+    <div class="card">
+      <div class="card-header">📝 File New Complaint</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="form-group">
+            <label class="form-label">Title</label>
+            <input type="text" name="title" class="form-control" placeholder="e.g. Water supply issue" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Description</label>
+            <textarea name="description" class="form-control" rows="5" required
+              placeholder="Describe the issue in detail..." style="resize:vertical"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" style="justify-content:center">Submit Complaint</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Complaint list -->
+    <div class="card">
+      <div class="card-header">📂 My Complaints</div>
+      <div class="card-body" style="max-height:500px;overflow-y:auto">
+        {% if complaints %}
+          {% for c in complaints %}
+          <div style="border:1.5px solid var(--border);border-radius:var(--radius);padding:.9rem;margin-bottom:.75rem">
+            <div class="flex justify-between items-center">
+              <strong style="font-size:.95rem">{{ c.title }}</strong>
+              <span class="badge badge-{{ 'success' if c.status=='Resolved' else 'warning' }}">{{ c.status }}</span>
+            </div>
+            <p style="font-size:.85rem;color:var(--muted);margin:.4rem 0">{{ c.description }}</p>
+            <div style="font-size:.75rem;color:var(--muted)">
+              Filed: {{ c.filed_at[:10] }}
+              {% if c.resolved_at %} · Resolved: {{ c.resolved_at[:10] }}{% endif %}
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--muted)">
+            <div style="font-size:2rem">✅</div>
+            <p style="margin-top:.5rem">No complaints filed. All good!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

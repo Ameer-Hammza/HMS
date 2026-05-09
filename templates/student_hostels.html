@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+{% block title %}Browse Hostels{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header">
+    <h1>Available Hostels</h1>
+    <p class="text-muted">Showing {{ student.gender }} hostels matching your profile</p>
+  </div>
+
+  {% if hostels %}
+  <div class="hostel-grid">
+    {% for h in hostels %}
+    <div class="hostel-card">
+      <div class="hostel-card-header">
+        <div class="type-tag">{{ h.type }} Hostel</div>
+        <h3>{{ h.name }}</h3>
+      </div>
+      <div class="hostel-card-body">
+        <div class="hostel-detail">📍 {{ h.address }}</div>
+        <div class="hostel-detail">👤 Warden: <strong>{{ h.warden_name }}</strong></div>
+        <div class="hostel-detail">🚪 Total Rooms: <strong>{{ h.total_rooms }}</strong></div>
+        <div class="hostel-detail">
+          ✅ Available Rooms: 
+          <strong style="color:{{ 'var(--success)' if h.available else 'var(--danger)' }}">
+            {{ h.available or 0 }}
+          </strong>
+        </div>
+        {% if h.description %}
+        <p style="font-size:.85rem;color:var(--muted);margin:.75rem 0;line-height:1.5">{{ h.description }}</p>
+        {% endif %}
+        <div class="mt-2">
+          {% if h.available %}
+            <a href="{{ url_for('student_rooms', hid=h.hostel_id) }}" class="btn btn-primary btn-sm w-full" style="justify-content:center">
+              View Rooms →
+            </a>
+          {% else %}
+            <button class="btn btn-secondary btn-sm w-full" disabled style="justify-content:center;cursor:not-allowed;opacity:.6">
+              Fully Occupied
+            </button>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem;color:var(--muted)">
+    <div style="font-size:3rem">🏨</div>
+    <h2 style="margin:.5rem 0">No hostels available</h2>
+    <p>No {{ student.gender }} hostels found at the moment.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

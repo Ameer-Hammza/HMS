@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Fee Management{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header"><h1>💳 Fee Management</h1><p class="text-muted">Track and manage all student fee records</p></div>
+
+  {% set paid_fees = fees | selectattr('status','equalto','Paid') | list %}
+  {% set pending_fees = fees | selectattr('status','equalto','Pending') | list %}
+
+  <div class="stats-grid" style="margin-bottom:1.5rem">
+    <div class="stat-card">
+      <div class="label">Total Records</div>
+      <div class="value">{{ fees|length }}</div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">Paid</div>
+      <div class="value">{{ paid_fees|length }}</div>
+      <div class="sub">₨ {{ paid_fees | sum(attribute='amount') }}</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="label">Pending</div>
+      <div class="value">{{ pending_fees|length }}</div>
+      <div class="sub">₨ {{ pending_fees | sum(attribute='amount') }}</div>
+    </div>
+  </div>
+
+  <!-- Filter -->
+  <div class="card mb-2" style="margin-bottom:1.25rem">
+    <div class="card-body" style="padding:.75rem 1.25rem;display:flex;gap:1rem;align-items:center">
+      <input type="text" id="feeSearch" class="form-control" placeholder="🔍 Search by student name or ID..." oninput="filterFees()" style="max-width:360px">
+      <select id="statusFilter" class="form-control" style="max-width:180px" onchange="filterFees()">
+        <option value="">All Statuses</option>
+        <option value="Pending">Pending</option>
+        <option value="Paid">Paid</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table id="feeTable">
+        <thead>
+          <tr><th>Fee ID</th><th>Student</th><th>Month</th><th>Amount</th><th>Status</th><th>Paid On</th><th>Action</th></tr>
+        </thead>
+        <tbody>
+          {% for f in fees %}
+          <tr>
+            <td class="text-muted text-sm">#{{ f.fee_id }}</td>
+            <td>
+              <div style="font-weight:500">{{ f.fname }} {{ f.lname }}</div>
+              <div style="font-size:.75rem;color:var(--muted)">{{ f.student_id }}</div>
+            </td>
+            <td style="font-weight:600">{{ f.month }}</td>
+            <td>₨ {{ f.amount }}</td>
+            <td><span class="badge badge-{{ 'success' if f.status=='Paid' else 'warning' }}">{{ f.status }}</span></td>
+            <td class="text-muted text-sm">{{ f.paid_date or '—' }}</td>
+            <td>
+              {% if f.status == 'Pending' %}
+              <form method="POST" action="{{ url_for('mark_fee_paid', fid=f.fee_id) }}">
+                <button class="btn btn-success btn-sm">Mark Paid</button>
+              </form>
+              {% else %}
+                <span class="text-muted text-sm">✓ Done</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" style="text-align:center;padding:2rem;color:var(--muted)">No fee records found.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterFees() {
+  const q = document.getElementById('feeSearch').value.toLowerCase();
+  const s = document.getElementById('statusFilter').value.toLowerCase();
+  document.querySelectorAll('#feeTable tbody tr').forEach(row => {
+    const text = row.textContent.toLowerCase();
+    const matchQ = !q || text.includes(q);
+    const matchS = !s || text.includes(s);
+    row.style.display = (matchQ && matchS) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

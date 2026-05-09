@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Admin Messages{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header"><h1>📬 Messages</h1><p class="text-muted">Inbox and outbox with students</p></div>
+
+  <div class="grid-2" style="gap:1.5rem;align-items:start">
+    <!-- Reply / compose -->
+    <div class="card">
+      <div class="card-header">✍️ Send Message to Student</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="form-group">
+            <label class="form-label">Select Student</label>
+            <select name="receiver_id" class="form-control" required>
+              <option value="">Choose student...</option>
+              {% for s in students %}
+              <option value="{{ s.student_id }}">{{ s.fname }} {{ s.lname }} ({{ s.student_id }})</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-control" placeholder="Subject" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea name="body" class="form-control" rows="5" required placeholder="Write your message..." style="resize:vertical"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" style="justify-content:center">Send</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Message list -->
+    <div class="card">
+      <div class="card-header">📥 All Messages</div>
+      <div class="card-body" style="max-height:520px;overflow-y:auto">
+        {% if messages %}
+          {% for m in messages %}
+          <div class="message-item {{ 'from-admin' if m.sender_role=='admin' else 'from-student' }}">
+            <div class="flex justify-between items-center">
+              <div>
+                <strong style="font-size:.9rem">{{ m.subject }}</strong>
+                <div style="font-size:.78rem;color:var(--muted)">
+                  {% if m.sender_role == 'admin' %}
+                    To: {{ m.receiver_id }}
+                  {% else %}
+                    From: {{ m.fname }} {{ m.lname }} ({{ m.sender_id }})
+                  {% endif %}
+                </div>
+              </div>
+              <div class="flex" style="gap:.4rem;flex-direction:column;align-items:flex-end">
+                <span class="badge badge-{{ 'info' if m.sender_role=='admin' else 'secondary' }}">
+                  {{ 'Sent' if m.sender_role=='admin' else 'Received' }}
+                </span>
+                {% if not m.is_read and m.sender_role != 'admin' %}
+                  <span class="badge badge-danger">Unread</span>
+                {% endif %}
+              </div>
+            </div>
+            <p style="font-size:.875rem;margin:.4rem 0;color:var(--ink)">{{ m.body }}</p>
+            <div class="message-meta">{{ m.sent_at[:16].replace('T',' ') }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--muted)">
+            <div style="font-size:2rem">📭</div>
+            <p style="margin-top:.5rem">No messages yet.</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

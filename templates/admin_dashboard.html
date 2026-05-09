@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+{% block title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header flex justify-between items-center">
+    <div>
+      <h1>Admin Dashboard</h1>
+      <p class="text-muted">Welcome, {{ session.admin_name }}</p>
+    </div>
+    <div style="font-size:.8rem;color:var(--muted)">{{ now if now else '' }}</div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">Total Students</div>
+      <div class="value">{{ stats.students }}</div>
+      <div class="sub">{{ stats.allocated }} allocated</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Available Rooms</div>
+      <div class="value">{{ stats.available }}</div>
+      <div class="sub">of {{ stats.rooms }} total</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="label">Pending Fees</div>
+      <div class="value">{{ stats.pending_fees }}</div>
+      <div class="sub"><a href="{{ url_for('admin_fees') }}" style="color:var(--gold)">Review →</a></div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Open Complaints</div>
+      <div class="value">{{ stats.open_complaints }}</div>
+      <div class="sub"><a href="{{ url_for('admin_complaints') }}" style="color:var(--accent)">Resolve →</a></div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">Unread Messages</div>
+      <div class="value">{{ stats.unread_msgs }}</div>
+      <div class="sub"><a href="{{ url_for('admin_messages') }}" style="color:var(--success)">View →</a></div>
+    </div>
+  </div>
+
+  <!-- Quick links -->
+  <div class="grid-3" style="margin-bottom:1.5rem">
+    {% for label, icon, url in [
+      ('Manage Students', '👨‍🎓', url_for('admin_students')),
+      ('Manage Rooms', '🚪', url_for('admin_rooms')),
+      ('Fee Management', '💳', url_for('admin_fees')),
+      ('Messages', '📬', url_for('admin_messages')),
+      ('Complaints', '📋', url_for('admin_complaints')),
+      ('Reports', '📊', url_for('admin_reports'))
+    ] %}
+    <a href="{{ url }}" style="background:var(--surface);border:1.5px solid var(--border);border-radius:var(--radius);padding:1.1rem;text-decoration:none;color:var(--ink);display:flex;align-items:center;gap:.75rem;transition:all .2s;font-weight:600;font-family:'Syne',sans-serif"
+       onmouseover="this.style.borderColor='var(--accent)';this.style.transform='translateY(-2px)'"
+       onmouseout="this.style.borderColor='var(--border)';this.style.transform='none'">
+      <span style="font-size:1.5rem">{{ icon }}</span>{{ label }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- Recent students -->
+  <div class="card">
+    <div class="card-header">
+      👨‍🎓 Recently Registered Students
+      <a href="{{ url_for('admin_students') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Name</th><th>Dept</th><th>Hostel</th><th>Room</th><th>Joined</th></tr>
+        </thead>
+        <tbody>
+          {% for s in recent_students %}
+          <tr>
+            <td><code style="font-size:.8rem">{{ s.student_id }}</code></td>
+            <td style="font-weight:500">{{ s.fname }} {{ s.lname }}</td>
+            <td class="text-muted text-sm">{{ s.dept }}</td>
+            <td>{{ s.hostel_name or '<span class="badge badge-secondary">None</span>' | safe }}</td>
+            <td>{{ s.room_no or '—' }}</td>
+            <td class="text-muted text-sm">{{ s.joined_date }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

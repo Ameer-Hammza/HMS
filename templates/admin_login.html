@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Admin Login{% endblock %}
+{% block content %}
+<div class="auth-page" style="background:linear-gradient(135deg,#0f0f14 60%,#1a1a2e)">
+  <div class="auth-box">
+    <div class="logo">🔐 HMS<span>.</span></div>
+    <div class="tagline">Administration Portal</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <div style="background:var(--cream);border-radius:var(--radius);padding:.75rem 1rem;margin-bottom:1.25rem;font-size:.82rem;color:var(--muted)">
+      <strong>Demo credentials:</strong><br>
+      Admin: <code>admin</code> / <code>admin123</code><br>
+      Warden (Quaid-e-Azam): <code>warden1</code> / <code>warden123</code><br>
+      Warden (Allama Iqbal): <code>warden2</code> / <code>warden123</code><br>
+      Warden (Fatima Hall): <code>warden3</code> / <code>warden123</code>
+    </div>
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Username</label>
+        <input type="text" name="username" class="form-control" placeholder="admin" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:.7rem">Login as Admin</button>
+    </form>
+
+    <p style="text-align:center;font-size:.8rem;color:var(--muted);margin-top:1.25rem">
+      <a href="{{ url_for('student_login') }}" style="color:var(--muted)">← Student Login</a>
+      &nbsp;·&nbsp;
+      <a href="{{ url_for('index') }}" style="color:var(--muted)">Home</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Student Login{% endblock %}
+{% block content %}
+<div class="auth-page">
+  <div class="auth-box">
+    <div class="logo">🏨 HMS<span>.</span></div>
+    <div class="tagline">Student Portal — Sign in to continue</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="form-group">
+        <label class="form-label">Student ID</label>
+        <input type="text" name="student_id" class="form-control" placeholder="e.g. STU2024001" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Enter password" required>
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:.7rem">Login</button>
+    </form>
+
+    <div class="divider" style="margin:1.25rem 0">or</div>
+    <p style="text-align:center;font-size:0.875rem;color:var(--muted)">
+      Don't have an account? <a href="{{ url_for('student_signup') }}" style="color:var(--accent);font-weight:600">Sign Up</a>
+    </p>
+    <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:.5rem">
+      <a href="{{ url_for('admin_login') }}" style="color:var(--muted)">Admin Login →</a>
+    </p>
+    <p style="text-align:center;font-size:0.8rem;color:var(--muted);margin-top:.5rem">
+      <a href="{{ url_for('index') }}" style="color:var(--muted)">← Back to Home</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

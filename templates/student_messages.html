@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+{% block title %}Messages{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header"><h1>📬 Messages</h1><p class="text-muted">Communicate with hostel administration</p></div>
+
+  <div class="grid-2" style="gap:1.5rem;align-items:start">
+    <!-- Compose -->
+    <div class="card">
+      <div class="card-header">✍️ New Message</div>
+      <div class="card-body">
+        <form method="POST">
+          <div class="form-group">
+            <label class="form-label">Subject</label>
+            <input type="text" name="subject" class="form-control" placeholder="e.g. Room maintenance request" required>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea name="body" class="form-control" rows="5" placeholder="Describe your issue or request..." required style="resize:vertical"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary w-full" style="justify-content:center">Send Message</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Inbox -->
+    <div class="card">
+      <div class="card-header">📥 Conversation History</div>
+      <div class="card-body" style="max-height:500px;overflow-y:auto">
+        {% if messages %}
+          {% for m in messages %}
+          <div class="message-item {{ 'from-admin' if m.sender_role == 'admin' else 'from-student' }}">
+            <div class="flex justify-between items-center">
+              <strong style="font-size:.9rem">{{ m.subject }}</strong>
+              <span class="badge badge-{{ 'info' if m.sender_role == 'admin' else 'secondary' }}">
+                {{ 'Admin' if m.sender_role == 'admin' else 'You' }}
+              </span>
+            </div>
+            <p style="font-size:.875rem;margin-top:.4rem;color:var(--ink)">{{ m.body }}</p>
+            <div class="message-meta">{{ m.sent_at[:16].replace('T',' ') }}</div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--muted)">
+            <div style="font-size:2rem">📭</div>
+            <p style="margin-top:.5rem">No messages yet. Send one!</p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

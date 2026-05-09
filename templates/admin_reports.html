@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% block title %}Reports{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header"><h1>📊 Reports & Analytics</h1><p class="text-muted">System-wide statistics and summaries</p></div>
+
+  <!-- Occupancy Report -->
+  <div class="card mb-3" style="margin-bottom:1.5rem">
+    <div class="card-header">🏨 Hostel Occupancy Report</div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Hostel</th><th>Total Rooms</th><th>Beds Occupied</th><th>Total Beds</th><th>Occupancy %</th><th>Visual</th></tr>
+        </thead>
+        <tbody>
+          {% for row in occupancy %}
+          {% set pct = ((row.occupied_beds or 0) / (row.total_beds or 1) * 100)|int %}
+          <tr>
+            <td style="font-weight:600">{{ row.name }}</td>
+            <td>{{ row.total }}</td>
+            <td>{{ row.occupied_beds or 0 }}</td>
+            <td>{{ row.total_beds or 0 }}</td>
+            <td>
+              <strong style="color:{{ 'var(--danger)' if pct > 85 else 'var(--success)' if pct < 60 else 'var(--warning)' }}">
+                {{ pct }}%
+              </strong>
+            </td>
+            <td style="min-width:150px">
+              <div class="occupancy-bar" style="height:8px">
+                <div class="occupancy-fill {{ 'full' if pct >= 100 }}" style="width:{{ [pct,100]|min }}%"></div>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:1.5rem">
+    <!-- Fee Summary -->
+    <div class="card">
+      <div class="card-header">💳 Fee Collection Summary</div>
+      <div class="card-body">
+        <table>
+          <thead><tr><th>Status</th><th>Count</th><th>Total Amount</th></tr></thead>
+          <tbody>
+            {% for row in fee_summary %}
+            <tr>
+              <td><span class="badge badge-{{ 'success' if row.status=='Paid' else 'warning' }}">{{ row.status }}</span></td>
+              <td style="font-weight:600">{{ row.count }}</td>
+              <td>₨ {{ row.total or 0 }}</td>
+            </tr>
+            {% else %}
+            <tr><td colspan="3" class="text-muted text-sm" style="padding:.75rem">No data.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+
+        {% if fee_summary %}
+        {% set total_collected = fee_summary | selectattr('status','equalto','Paid') | sum(attribute='total') %}
+        {% set total_pending = fee_summary | selectattr('status','equalto','Pending') | sum(attribute='total') %}
+        <div style="margin-top:1rem;padding-top:1rem;border-top:1px solid var(--border)">
+          <div class="flex justify-between text-sm mb-1">
+            <span class="text-muted">Collected</span>
+            <strong style="color:var(--success)">₨ {{ total_collected }}</strong>
+          </div>
+          <div class="flex justify-between text-sm">
+            <span class="text-muted">Outstanding</span>
+            <strong style="color:var(--warning)">₨ {{ total_pending }}</strong>
+          </div>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Department distribution -->
+    <div class="card">
+      <div class="card-header">🎓 Students by Department</div>
+      <div class="card-body">
+        {% if dept_dist %}
+          {% set max_count = dept_dist[0].count %}
+          {% for row in dept_dist %}
+          <div style="margin-bottom:.85rem">
+            <div class="flex justify-between text-sm mb-1">
+              <span style="font-weight:500">{{ row.dept }}</span>
+              <strong>{{ row.count }}</strong>
+            </div>
+            <div style="background:var(--cream);border-radius:20px;height:6px">
+              <div style="background:var(--accent2);height:100%;border-radius:20px;width:{{ (row.count / max_count * 100)|int }}%;transition:width .5s"></div>
+            </div>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-sm">No data yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

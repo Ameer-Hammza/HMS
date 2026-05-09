@@ -1,0 +1,121 @@
+{% extends 'base.html' %}
+{% block title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header flex justify-between items-center">
+    <div>
+      <h1>Welcome back, {{ student.fname }} 👋</h1>
+      <p class="text-muted">{{ student.dept }} · {{ student.year }}</p>
+    </div>
+    <div style="font-size:0.8rem;color:var(--muted)">ID: <strong>{{ student.student_id }}</strong></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">Hostel</div>
+      <div class="value" style="font-size:1.2rem;margin-top:.25rem">{{ student.hostel_name or '—' }}</div>
+      <div class="sub">{{ 'Assigned' if student.hostel_name else 'Not allocated' }}</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="label">Room</div>
+      <div class="value">{{ student.room_no or '—' }}</div>
+      <div class="sub">{{ ('₨ ' + student.monthly_fee|string + '/month') if student.monthly_fee else 'No room' }}</div>
+    </div>
+    <div class="stat-card gold">
+      <div class="label">Unread Messages</div>
+      <div class="value">{{ unread }}</div>
+      <div class="sub"><a href="{{ url_for('student_messages') }}" style="color:var(--gold)">View inbox →</a></div>
+    </div>
+    <div class="stat-card green">
+      <div class="label">Since</div>
+      <div class="value" style="font-size:1rem;margin-top:.25rem">{{ student.joined_date }}</div>
+      <div class="sub">Date joined</div>
+    </div>
+  </div>
+
+  <div class="grid-2" style="gap:1.5rem">
+    <!-- Room status card -->
+    <div class="card">
+      <div class="card-header">
+        🚪 Room Status
+        {% if not student.room_id %}
+          <a href="{{ url_for('student_hostels') }}" class="btn btn-primary btn-sm">Book a Room</a>
+        {% endif %}
+      </div>
+      <div class="card-body">
+        {% if student.room_id %}
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:.75rem">
+            {% for label, val in [('Hostel', student.hostel_name), ('Room No.', student.room_no), ('Monthly Fee', '₨ ' + student.monthly_fee|string)] %}
+            <div style="background:var(--cream);padding:.75rem;border-radius:var(--radius)">
+              <div style="font-size:.72rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);font-weight:600">{{ label }}</div>
+              <div style="font-weight:700;margin-top:.2rem">{{ val }}</div>
+            </div>
+            {% endfor %}
+          </div>
+          <form method="POST" action="{{ url_for('vacate_room') }}" style="margin-top:1rem" onsubmit="return confirm('Vacate your current room?')">
+            <button type="submit" class="btn btn-danger btn-sm">Vacate Room</button>
+          </form>
+        {% else %}
+          <div style="text-align:center;padding:2rem;color:var(--muted)">
+            <div style="font-size:2.5rem;margin-bottom:.5rem">🏠</div>
+            <p>No room assigned yet.</p>
+            <a href="{{ url_for('student_hostels') }}" class="btn btn-primary btn-sm" style="margin-top:.75rem">Browse & Book</a>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- Fee summary -->
+    <div class="card">
+      <div class="card-header">
+        💳 Recent Fees
+        <a href="{{ url_for('student_fees') }}" class="btn btn-secondary btn-sm">View All</a>
+      </div>
+      <div class="card-body">
+        {% if fees %}
+          {% for f in fees %}
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:.6rem 0;border-bottom:1px solid var(--border)">
+            <div>
+              <div style="font-weight:600">{{ f.month }}</div>
+              <div style="font-size:.8rem;color:var(--muted)">₨ {{ f.amount }}</div>
+            </div>
+            <span class="badge badge-{{ 'success' if f.status=='Paid' else 'warning' }}">{{ f.status }}</span>
+          </div>
+          {% endfor %}
+        {% else %}
+          <p class="text-muted text-sm" style="padding:.5rem 0">No fee records yet.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Complaints -->
+  <div class="card mt-3">
+    <div class="card-header">
+      📋 Recent Complaints
+      <a href="{{ url_for('student_complaints') }}" class="btn btn-secondary btn-sm">Manage</a>
+    </div>
+    <div class="card-body">
+      {% if complaints %}
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Title</th><th>Filed</th><th>Status</th></tr></thead>
+          <tbody>
+            {% for c in complaints %}
+            <tr>
+              <td style="font-weight:500">{{ c.title }}</td>
+              <td class="text-muted text-sm">{{ c.filed_at[:10] }}</td>
+              <td><span class="badge badge-{{ 'success' if c.status=='Resolved' else 'warning' }}">{{ c.status }}</span></td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <p class="text-muted text-sm">No complaints filed.</p>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,85 @@
+{% extends 'base.html' %}
+{% block title %}Sign Up{% endblock %}
+{% block content %}
+<div class="auth-page" style="padding:3rem 2rem">
+  <div class="auth-box" style="max-width:560px">
+    <div class="logo">🏨 HMS<span>.</span></div>
+    <div class="tagline">Create your student account</div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">First Name</label>
+          <input type="text" name="fname" class="form-control" placeholder="Ali" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Last Name</label>
+          <input type="text" name="lname" class="form-control" placeholder="Hassan" required>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Student ID</label>
+        <input type="text" name="student_id" class="form-control" placeholder="e.g. STU2024001" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" name="email" class="form-control" placeholder="ali@university.edu.pk" required>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Mobile Number</label>
+        <input type="text" name="mob_no" class="form-control" placeholder="03XX-XXXXXXX" required>
+      </div>
+      <div class="grid-2">
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <select name="dept" class="form-control" required>
+            <option value="">Select Dept.</option>
+            <option>Computer Science</option>
+            <option>Electrical Engineering</option>
+            <option>Mechanical Engineering</option>
+            <option>Civil Engineering</option>
+            <option>Mathematics</option>
+            <option>Physics</option>
+            <option>Business Administration</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Year of Study</label>
+          <select name="year" class="form-control" required>
+            <option value="">Select Year</option>
+            <option>1st Year</option>
+            <option>2nd Year</option>
+            <option>3rd Year</option>
+            <option>4th Year</option>
+            <option>MS / PhD</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender</label>
+        <select name="gender" class="form-control" required>
+          <option value="">Select Gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" name="password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+      </div>
+      <button type="submit" class="btn btn-primary w-full" style="justify-content:center;padding:.7rem">Create Account</button>
+    </form>
+
+    <p style="text-align:center;font-size:0.875rem;color:var(--muted);margin-top:1.25rem">
+      Already registered? <a href="{{ url_for('student_login') }}" style="color:var(--accent);font-weight:600">Login here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

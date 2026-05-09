@@ -1,0 +1,60 @@
+{% extends 'base.html' %}
+{% block title %}Manage Students{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header flex justify-between items-center">
+    <div>
+      <h1>👨‍🎓 All Students</h1>
+      <p class="text-muted">{{ students|length }} registered students</p>
+    </div>
+  </div>
+
+  <!-- Search bar -->
+  <div class="card mb-2" style="margin-bottom:1.25rem">
+    <div class="card-body" style="padding:.75rem 1.25rem">
+      <input type="text" id="searchInput" class="form-control" placeholder="🔍 Search by name, ID, department..." oninput="filterTable()">
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="table-wrap">
+      <table id="studentsTable">
+        <thead>
+          <tr>
+            <th>Student ID</th><th>Name</th><th>Email</th><th>Dept</th><th>Year</th>
+            <th>Gender</th><th>Hostel</th><th>Room</th><th>Joined</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in students %}
+          <tr>
+            <td><code style="font-size:.8rem">{{ s.student_id }}</code></td>
+            <td style="font-weight:500;white-space:nowrap">{{ s.fname }} {{ s.lname }}</td>
+            <td class="text-muted text-sm">{{ s.email }}</td>
+            <td class="text-sm">{{ s.dept }}</td>
+            <td class="text-sm">{{ s.year }}</td>
+            <td>
+              <span class="badge badge-{{ 'info' if s.gender=='Male' else 'warning' }}">{{ s.gender }}</span>
+            </td>
+            <td class="text-sm">{{ s.hostel_name or '—' }}</td>
+            <td class="text-sm">{{ s.room_no or '—' }}</td>
+            <td class="text-muted text-sm">{{ s.joined_date }}</td>
+          </tr>
+          {% else %}
+          <tr><td colspan="9" style="text-align:center;padding:2rem;color:var(--muted)">No students registered yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+function filterTable() {
+  const q = document.getElementById('searchInput').value.toLowerCase();
+  document.querySelectorAll('#studentsTable tbody tr').forEach(row => {
+    row.style.display = row.textContent.toLowerCase().includes(q) ? '' : 'none';
+  });
+}
+</script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+{% block title %}Rooms — {{ hostel.name }}{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="page-header flex justify-between items-center">
+    <div>
+      <h1>{{ hostel.name }}</h1>
+      <p class="text-muted">{{ hostel.address }} · Warden: {{ hostel.warden_name }}</p>
+    </div>
+    <a href="{{ url_for('student_hostels') }}" class="btn btn-secondary btn-sm">← Back</a>
+  </div>
+
+  {% if rooms %}
+  <div class="rooms-grid">
+    {% for r in rooms %}
+    {% set is_full = r.occupied >= r.capacity %}
+    <div class="room-card {{ 'full' if is_full }}">
+      <div class="flex justify-between items-center">
+        <div class="room-no">Room {{ r.room_no }}</div>
+        <span class="badge badge-{{ 'danger' if is_full else 'success' }}">{{ 'Full' if is_full else 'Available' }}</span>
+      </div>
+      <div class="room-meta">{{ r.room_type }} · Floor {{ r.floor }}</div>
+      <div style="font-weight:700;color:var(--accent);font-size:1rem">₨ {{ r.monthly_fee }}<span style="font-size:.75rem;font-weight:400;color:var(--muted)">/month</span></div>
+
+      <div class="occupancy-bar">
+        <div class="occupancy-fill {{ 'full' if is_full }}" style="width:{{ (r.occupied / r.capacity * 100)|int }}%"></div>
+      </div>
+      <div style="font-size:.78rem;color:var(--muted)">{{ r.occupied }}/{{ r.capacity }} occupied</div>
+
+      {% if not is_full %}
+      <form method="POST" action="{{ url_for('book_room', room_id=r.room_id) }}" style="margin-top:.75rem"
+            onsubmit="return confirm('Book Room {{ r.room_no }}? Monthly fee: ₨{{ r.monthly_fee }}')">
+        <button type="submit" class="btn btn-primary btn-sm w-full" style="justify-content:center">Book This Room</button>
+      </form>
+      {% else %}
+      <button class="btn btn-secondary btn-sm w-full" disabled style="justify-content:center;margin-top:.75rem;cursor:not-allowed;opacity:.5">Not Available</button>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:4rem;color:var(--muted)">
+    <div style="font-size:3rem">🚪</div>
+    <h2>No rooms found</h2>
+    <p>This hostel has no rooms configured yet.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
